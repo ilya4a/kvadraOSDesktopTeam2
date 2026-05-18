@@ -1,13 +1,14 @@
 
 #ifndef KVADRAOSDESKTOPTEAM2_METRICSCOLLECTOR_H
 #define KVADRAOSDESKTOPTEAM2_METRICSCOLLECTOR_H
+#include "IMetricsCollector.h"
 #include "ProcfsReader.h"
 #include "metrics.h"
 
 
-class MetricsCollector {
+class MetricsCollector : IMetricsCollector {
 public:
-    SystemMetrics collect();
+    SystemMetrics collect() override;
 
 private:
     ProcfsReader reader_;

@@ -9,4 +9,5 @@ add_executable(kvadraOSDesktopTeam2 backend/src/main.cpp
         backend/include/ProcfsReader.h
         backend/src/MetricsCollector.cpp
         backend/include/MetricsCollector.h
+        backend/include/IMetricsCollector.h
         backend/include/IMetricsCollector.h)
