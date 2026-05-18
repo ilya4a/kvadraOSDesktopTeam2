@@ -15,8 +15,12 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 set(BACKEND_SOURCES
         backend/src/main.cpp
-        backend/src/MetricsCollector.cpp
-        backend/src/ProcfsReader.cpp
+        backend/src/service/MetricsCollector.cpp
+        backend/src/service/ProcfsReader.cpp
+        backend/include/service/metrics_json.h
+        backend/include/net/Server.cpp
+        backend/include/net/Server.h
+        backend/src/service/metrics_json.cpp
 )
 
 add_executable(${PROJECT_NAME} ${BACKEND_SOURCES})

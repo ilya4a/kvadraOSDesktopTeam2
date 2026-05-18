@@ -36,6 +36,7 @@ struct SystemMetrics {
     double load_avg_5{};
     double load_avg_15{};
     std::uint64_t uptime_sec{};
+
     MemoryMetric memory{};
 
     std::vector<CpuCoreMetric> cpu_cores;
