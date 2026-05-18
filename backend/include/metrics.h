@@ -7,11 +7,7 @@
 #include <ios>
 #include <iostream>
 #include <string>
-
-struct CpuCoreMetric {
-    int core_id{};
-    double usage_percent{};
-};
+#include <vector>
 
 struct MemoryMetric {
     std::uint64_t total_kb{};
@@ -20,23 +16,19 @@ struct MemoryMetric {
     double used_percent{};
 };
 
+struct CpuCoreMetric {
+    int core_id{};
+    double usage_percent{};
+};
+
 struct ProcessMetric {
     int pid{};
     std::string name;
-    double cpu_percent{};
+    char state{'?'};
+    double cpu_usage_percent{};
     double memory_percent{};
-    long rss_kb{};
+    std::uint64_t rss_kb{};
 };
-
-// struct SystemMetrics {
-//     double load_avg_1{};
-//     double load_avg_5{};
-//     double load_avg_15{};
-//     std::uint64_t uptime_sec{};
-//     std::vector<CpuCoreMetric> cpu_cores;
-//     MemoryMetric memory;
-//     std::vector<ProcessMetric> processes;
-// };
 
 struct SystemMetrics {
     double cpu_usage_percent{};
@@ -45,6 +37,9 @@ struct SystemMetrics {
     double load_avg_15{};
     std::uint64_t uptime_sec{};
     MemoryMetric memory{};
+
+    std::vector<CpuCoreMetric> cpu_cores;
+    std::vector<ProcessMetric> processes;
 
     void print(std::ostream& os = std::cout) const {
         os << std::fixed << std::setprecision(2);
@@ -68,6 +63,7 @@ struct SystemMetrics {
         os << "==========================\n";
     }
 };
+
 
 
 

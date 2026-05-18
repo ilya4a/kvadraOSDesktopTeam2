@@ -1,6 +1,7 @@
 
 #ifndef KVADRAOSDESKTOPTEAM2_METRICSCOLLECTOR_H
 #define KVADRAOSDESKTOPTEAM2_METRICSCOLLECTOR_H
+
 #include "IMetricsCollector.h"
 #include "ProcfsReader.h"
 #include "metrics.h"

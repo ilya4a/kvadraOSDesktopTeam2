@@ -1,5 +1,5 @@
 
-#include "../include/MetricsCollector.h"
+#include "MetricsCollector.h"
 
 int main() {
 
