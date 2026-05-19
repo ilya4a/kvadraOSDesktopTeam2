@@ -1,8 +1,6 @@
 "use strict";
-// ==================== КОНСТАНТЫ ====================
 const API_URL = "/api/metrics";
 const POLL_MS = 1000;
-// ==================== DOM ====================
 const appElement = document.getElementById("app");
 if (!appElement)
     throw new Error("Root element #app was not found");
@@ -13,7 +11,6 @@ const state = {
     data: null,
     lastUpdated: null,
 };
-// ==================== УТИЛИТЫ ====================
 function formatUptime(totalSeconds) {
     const sec = Math.max(0, Math.floor(totalSeconds));
     const days = Math.floor(sec / 86400);
@@ -49,7 +46,6 @@ function escapeHtml(value) {
 function fixedWidth(str, len) {
     return str.padEnd(len).substring(0, len);
 }
-/** Прогресс-бар шириной width символов */
 function makeBar(pct, width) {
     const clamped = Math.min(100, Math.max(0, pct));
     const filled = Math.round((clamped / 100) * width);
@@ -57,7 +53,6 @@ function makeBar(pct, width) {
     const bar = "█".repeat(filled) + "░".repeat(empty);
     return `<span class="htop-bar">${bar}</span>`;
 }
-// ==================== ПОЛУЧЕНИЕ ДАННЫХ ====================
 async function fetchMetrics(signal) {
     const response = await fetch(API_URL, {
         method: "GET",
@@ -82,16 +77,14 @@ function render() {
     const memDetail = mem
         ? `total: ${formatKB(mem.total_kb)}K  used: ${formatKB(mem.used_kb)}K  avail: ${formatKB(mem.available_kb)}K`
         : "";
-    // Сводка (без сдвигов)
     const summaryRows = [
         `CPU:    ${makeBar(cpuPct, 60)} ${formatNumber(cpuPct)}%`,
         `Mem:    ${makeBar(memPct, 60)} ${formatNumber(memPct)}%`,
         `       ${memDetail}`,
-        `Load:   1m:${data?.load_avg_1?.toFixed(2) ?? "?"}  5m:${data?.load_avg_5?.toFixed(2) ?? "?"}  15m:${data?.load_avg_15?.toFixed(2) ?? "?"}`,
+        `Load:   1m: ${data?.load_avg_1?.toFixed(2) ?? "?"}  5m: ${data?.load_avg_5?.toFixed(2) ?? "?"}  15m: ${data?.load_avg_15?.toFixed(2) ?? "?"}`,
         `Uptime: ${data ? formatUptime(data.uptime_sec) : "--"}  Cores: ${data?.cpu_cores?.length ?? 0}  Tasks: ${data?.processes?.length ?? 0}`,
     ];
     const summaryHtml = `<pre class="htop-summary">${summaryRows.join("\n")}</pre>`;
-    // Ядра
     let cpuCoresHtml = "";
     if (data?.cpu_cores && data.cpu_cores.length > 0) {
         const coreBars = data.cpu_cores.map(core => {
@@ -100,7 +93,6 @@ function render() {
         });
         cpuCoresHtml = `<div class="htop-section"><span class="htop-label">Per-CPU:</span>\n${coreBars.join("\n")}</div>`;
     }
-    // Процессы (все)
     let processesHtml = "";
     if (data?.processes && data.processes.length > 0) {
         const procs = data.processes;
@@ -119,7 +111,7 @@ function render() {
     app.innerHTML = `
     <div class="htop-main">
       <div class="htop-header">
-        <span class="htop-title">PC Monitor (htop style)</span>
+        <span class="htop-title">PC Monitor </span>
         ${statusHtml}
       </div>
       ${summaryHtml}
@@ -128,7 +120,6 @@ function render() {
     </div>
   `;
 }
-// ==================== ЦИКЛ ОБНОВЛЕНИЯ ====================
 async function refresh() {
     state.loading = true;
     render();
@@ -153,6 +144,5 @@ async function refresh() {
         }, POLL_MS);
     }
 }
-// ==================== ПЕРВЫЙ ЗАПУСК ====================
 render();
 void refresh();

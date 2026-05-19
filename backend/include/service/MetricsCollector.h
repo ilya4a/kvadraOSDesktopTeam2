@@ -10,6 +10,7 @@
 class MetricsCollector : public IMetricsCollector {
 public:
     monitor::SystemMetrics collect() override;
+    MetricsCollector(bool sort_ps = false);
 
 private:
     ProcfsReader reader_;

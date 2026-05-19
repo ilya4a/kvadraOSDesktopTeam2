@@ -134,7 +134,7 @@ function render(): void {
     `CPU:    ${makeBar(cpuPct, 60)} ${formatNumber(cpuPct)}%`,
     `Mem:    ${makeBar(memPct, 60)} ${formatNumber(memPct)}%`,
     `       ${memDetail}`,
-    `Load:   1m:${data?.load_avg_1?.toFixed(2) ?? "?"}  5m:${data?.load_avg_5?.toFixed(2) ?? "?"}  15m:${data?.load_avg_15?.toFixed(2) ?? "?"}`,
+    `Load:   1m: ${data?.load_avg_1?.toFixed(2) ?? "?"}  5m: ${data?.load_avg_5?.toFixed(2) ?? "?"}  15m: ${data?.load_avg_15?.toFixed(2) ?? "?"}`,
     `Uptime: ${data ? formatUptime(data.uptime_sec) : "--"}  Cores: ${data?.cpu_cores?.length ?? 0}  Tasks: ${data?.processes?.length ?? 0}`,
   ];
 

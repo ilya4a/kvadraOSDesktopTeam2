@@ -52,19 +52,16 @@ namespace monitor {
                << load_avg_5 << " (5m), " << load_avg_15 << " (15m)\n";
             os << "Uptime:          " << uptime_sec << " sec\n\n";
 
-            // --- Memory ---
             os << "Memory:\n";
             os << "  Total:         " << memory.total_kb << " KB\n";
             os << "  Used:          " << memory.used_kb << " KB\n";
             os << "  Available:     " << memory.available_kb << " KB\n";
             os << "  Usage:         " << memory.used_percent << " %\n\n";
 
-            // --- CPU Cores ---
             os << "-------------------- CPU Cores (" << cpu_cores.size() << ") --------------------\n";
             if (cpu_cores.empty()) {
                 os << "  No per-core data available.\n";
             } else {
-                // Можно вывести в несколько колонок или простым списком
                 os << "  Core ID   Usage (%)\n";
                 for (const auto& core : cpu_cores) {
                     os << "  " << std::setw(4) << core.core_id

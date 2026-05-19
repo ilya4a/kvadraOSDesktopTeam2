@@ -3,13 +3,14 @@
 
 #include <unordered_map>
 
-
 #include "metrics.h"
 
 using namespace monitor;
 
 class ProcfsReader {
+    bool sort_pc_;
 public:
+    ProcfsReader(bool sort_pc = false);
     SystemMetrics read_snapshot();
 
 private:

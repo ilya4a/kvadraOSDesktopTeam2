@@ -2,10 +2,8 @@
 #include <atomic>
 #include <csignal>
 
-
 #include "net/Server.h"
 #include "service/MetricsCollector.h"
-
 
 std::atomic<bool> keep_running{true};
 
@@ -20,12 +18,12 @@ int main() {
         std::signal(SIGINT, signal_handler);
         std::signal(SIGTERM, signal_handler);
 
-        MetricsCollector collector;
+        MetricsCollector collector{};
         const std::uint16_t port = 8080;
         Server server(port, collector);
 
         std::thread server_thread([&server]() {
-            std::cout << "Server starting on port 8080...\n";
+            std::cout << "Server starting on port: " << port << "\n";
             server.run();
             std::cout << "Server stopped.\n";
         });
@@ -46,11 +44,3 @@ int main() {
 
     return 0;
 }
-
-// int main() {
-//
-//     MetricsCollector m;
-//     SystemMetrics met = m.collect();
-//     met.print();
-//     return 0;
-// }

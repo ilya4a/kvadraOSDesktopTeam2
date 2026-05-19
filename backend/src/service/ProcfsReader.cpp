@@ -1,4 +1,4 @@
-#include "../../include/service/ProcfsReader.h"
+#include "service/ProcfsReader.h"
 
 #include <algorithm>
 #include <cctype>
@@ -235,6 +235,8 @@ std::vector<ProcessMetric> ProcfsReader::read_processes(const MemoryMetric& memo
     return result;
 }
 
+ProcfsReader::ProcfsReader(bool sort_pc): sort_pc_(sort_pc) {}
+
 SystemMetrics ProcfsReader::read_snapshot() {
     SystemMetrics metrics{};
 
@@ -267,10 +269,12 @@ SystemMetrics ProcfsReader::read_snapshot() {
         prev_cpu_cores_[core_id] = cur_times;
     }
 
-    std::sort(metrics.cpu_cores.begin(), metrics.cpu_cores.end(),
-              [](const CpuCoreMetric& a, const CpuCoreMetric& b) {
-                  return a.core_id < b.core_id;
-              });
+    if (sort_pc_) {
+        std::sort(metrics.cpu_cores.begin(), metrics.cpu_cores.end(),
+                  [](const CpuCoreMetric& a, const CpuCoreMetric& b) {
+                      return a.core_id < b.core_id;
+                  });
+    }
 
     metrics.processes = read_processes(memory, total_cpu_diff);
 
