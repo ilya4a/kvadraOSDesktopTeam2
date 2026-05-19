@@ -1,170 +1,109 @@
-
 :root {
   color-scheme: dark;
-  --bg: #0b0f17;
-  --panel: #121826;
-  --panel-2: #0f1522;
-  --text: #e5e7eb;
-  --muted: #94a3b8;
-  --accent: #60a5fa;
-  --danger: #f87171;
-  --border: rgba(148, 163, 184, 0.18);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  --radius: 18px;
+  --bg: #000000;
+  --text: #c0c0c0;
+  --muted: #808080;
+  --load: #ffffff;
+  --label: #ffff55;
+  --title-color: #c08080;
+  --error: #ff5555;
+  --border: #404040;
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
-  min-height: 100%;
-  background: radial-gradient(circle at top, #111827 0%, var(--bg) 55%);
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  font-family: "DejaVu Sans Mono", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.25;
 }
 
-body {
-  padding: 24px;
+#app {
+  padding: 8px;
 }
 
-main {
-  max-width: 1100px;
-  margin: 0 auto;
+.htop-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.app {
-  display: grid;
-  gap: 18px;
-}
-
-.header {
+.htop-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 20px 22px;
-  background: rgba(18, 24, 38, 0.88);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-}
-
-.header h1 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.15;
-}
-
-.header p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.status {
-  text-align: right;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.status strong {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
   margin-bottom: 4px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+.htop-title {
+  font-weight: bold;
+  color: var(--title-color);
 }
 
-.card {
-  padding: 18px;
-  background: linear-gradient(180deg, var(--panel), var(--panel-2));
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  min-height: 110px;
-}
-
-.card__label {
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
-
-.card__value {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.card__sub {
-  margin-top: 10px;
-  font-size: 13px;
+.htop-status {
   color: var(--muted);
 }
 
-.panel {
-  padding: 18px 20px;
-  background: rgba(18, 24, 38, 0.88);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+.htop-status.error {
+  color: var(--error);
 }
 
-.panel h2 {
-  margin: 0 0 12px;
-  font-size: 16px;
+.htop-section {
+  padding: 1px 0;
 }
 
-pre {
+.htop-bar {
+  color: var(--load);
+  background: transparent;
+  letter-spacing: -1px;
+}
+
+.htop-label {
+  color: var(--label);
+  font-weight: bold;
+}
+
+.htop-summary .htop-label {
+  display: inline;
+}
+
+.htop-summary {
   margin: 0;
-  padding: 16px;
-  overflow: auto;
-  border-radius: 14px;
-  background: rgba(2, 6, 23, 0.55);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  color: #cbd5e1;
-  font-size: 13px;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  word-break: break-word;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--load);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre;
 }
 
-.error {
-  color: var(--danger);
+.htop-table {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre;
 }
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .status {
-    text-align: left;
-  }
+.htop-section {
+  white-space: pre;
 }
 
-@media (max-width: 560px) {
-  body {
-    padding: 14px;
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
+.htop-section .htop-label {
+  display: inline;
 }
