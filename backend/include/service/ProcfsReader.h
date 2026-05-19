@@ -6,6 +6,8 @@
 
 #include "metrics.h"
 
+using namespace monitor;
+
 class ProcfsReader {
 public:
     SystemMetrics read_snapshot();

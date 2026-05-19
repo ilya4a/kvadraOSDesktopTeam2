@@ -9,7 +9,7 @@
 
 class MetricsCollector : IMetricsCollector {
 public:
-    SystemMetrics collect() override;
+    monitor::SystemMetrics collect() override;
 
 private:
     ProcfsReader reader_;

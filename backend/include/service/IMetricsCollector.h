@@ -6,7 +6,7 @@
 
 class IMetricsCollector {
 public:
-    virtual SystemMetrics collect() = 0;
+    virtual monitor::SystemMetrics collect() = 0;
 
     virtual ~IMetricsCollector() = default;
 };

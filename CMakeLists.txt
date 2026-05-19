@@ -13,14 +13,14 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(nlohmann_json)
 
+find_package(Boost CONFIG REQUIRED)
+
 set(BACKEND_SOURCES
         backend/src/main.cpp
         backend/src/service/MetricsCollector.cpp
         backend/src/service/ProcfsReader.cpp
-        backend/include/service/metrics_json.h
-        backend/include/net/Server.cpp
-        backend/include/net/Server.h
         backend/src/service/metrics_json.cpp
+        backend/src/net/Server.cpp
 )
 
 add_executable(${PROJECT_NAME} ${BACKEND_SOURCES})
@@ -29,4 +29,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE
         backend/include
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+        nlohmann_json::nlohmann_json
+)
