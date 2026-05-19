@@ -26,6 +26,8 @@ in multiple threads for concurrent connection handling.
     - `/styles.css`
     - `/dist/main.js`
 
+![Application screenshot](assets/Screenshot.png)
+
 ### Frontend (HTML + CSS + TypeScript)
 - Single-page UI with a minimal dashboard layout
 - Periodically requests metrics from the backend with `fetch()`
