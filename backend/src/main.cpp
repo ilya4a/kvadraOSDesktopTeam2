@@ -1,11 +1,10 @@
-
 #include <atomic>
 #include <csignal>
 
 #include "net/Server.h"
 #include "service/MetricsCollector.h"
 
-std::atomic<bool> keep_running{true};
+std::atomic<bool> keep_running { true };
 
 void signal_handler(int signum) {
     if (signum == SIGINT || signum == SIGTERM) {
@@ -18,7 +17,7 @@ int main() {
         std::signal(SIGINT, signal_handler);
         std::signal(SIGTERM, signal_handler);
 
-        MetricsCollector collector{};
+        MetricsCollector collector {};
         const std::uint16_t port = 8080;
         Server server(port, collector);
 
@@ -37,7 +36,7 @@ int main() {
         if (server_thread.joinable()) {
             server_thread.join();
         }
-    } catch (const std::exception& ex) {
+    } catch (const std::exception &ex) {
         std::cerr << "Fatal error: " << ex.what() << std::endl;
         return 1;
     }
