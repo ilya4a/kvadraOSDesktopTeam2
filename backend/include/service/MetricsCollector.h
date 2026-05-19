@@ -7,7 +7,7 @@
 #include "metrics.h"
 
 
-class MetricsCollector : IMetricsCollector {
+class MetricsCollector : public IMetricsCollector {
 public:
     monitor::SystemMetrics collect() override;
 

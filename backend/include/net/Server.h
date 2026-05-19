@@ -17,7 +17,7 @@ public:
 
 private:
     void do_accept();
-    
+
     boost::asio::io_context io_context_;
     tcp::acceptor acceptor_;
     IMetricsCollector& metrics_provider_;
