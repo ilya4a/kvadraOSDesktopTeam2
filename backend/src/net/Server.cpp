@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 
 #include <cstdlib>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -16,6 +17,25 @@ namespace net = boost::asio;
 using tcp = net::ip::tcp;
 
 namespace {
+
+    std::string read_file(const std::filesystem::path& path) {
+        std::ifstream file(path, std::ios::binary);
+        if (!file) {
+            return {};
+        }
+
+        std::ostringstream ss;
+        ss << file.rdbuf();
+        return ss.str();
+    }
+
+    std::string mime_type(const std::string& path) {
+        if (path.ends_with(".html")) return "text/html; charset=utf-8";
+        if (path.ends_with(".css"))  return "text/css; charset=utf-8";
+        if (path.ends_with(".js"))   return "application/javascript; charset=utf-8";
+        if (path.ends_with(".json")) return "application/json; charset=utf-8";
+        return "text/plain; charset=utf-8";
+    }
 
 class HttpSession : public std::enable_shared_from_this<HttpSession> {
 public:
@@ -53,55 +73,179 @@ private:
         );
     }
 
-    void handle_request() {
-        auto self = shared_from_this();
+        void handle_request() {
+    auto self = shared_from_this();
 
-        auto response = std::make_shared<http::response<http::string_body>>();
+    auto response = std::make_shared<http::response<http::string_body>>();
 
-        if (request_.method() != http::verb::get) {
-            response->result(http::status::method_not_allowed);
-            response->version(request_.version());
-            response->set(http::field::content_type, "text/plain; charset=utf-8");
-            response->body() = "Only GET is supported";
-            response->prepare_payload();
+    bool const is_head = (request_.method() == http::verb::head);
 
-            http::async_write(stream_, *response,
-                [self, response](beast::error_code, std::size_t) {
-                    self->do_close();
-                });
-            return;
-        }
+    if (request_.method() != http::verb::get && request_.method() != http::verb::head) {
+        response->result(http::status::method_not_allowed);
+        response->version(request_.version());
+        response->set(http::field::content_type, "text/plain; charset=utf-8");
+        response->body() = "Only GET / HEAD are supported";
+        response->prepare_payload();
+        return http::async_write(stream_, *response,
+            [self, response](beast::error_code, std::size_t) {
+                self->do_close();
+            });
+    }
 
-        const std::string target = std::string(request_.target());
+    const std::string target = std::string(request_.target());
 
-        if (target == "/api/metrics") {
-            const monitor::SystemMetrics metrics = metrics_provider_.collect();
-            nlohmann::json j = metrics;
+    if (target == "/api/metrics") {
+        const monitor::SystemMetrics metrics = metrics_provider_.collect();
+        nlohmann::json j = metrics;
 
-            response->result(http::status::ok);
-            response->version(request_.version());
-            response->set(http::field::content_type, "application/json; charset=utf-8");
-            response->body() = j.dump(2);
-            response->prepare_payload();
+        response->result(http::status::ok);
+        response->version(request_.version());
+        response->set(http::field::content_type, "application/json; charset=utf-8");
+        response->set(http::field::access_control_allow_origin, "*");
+        response->body() = j.dump(2);
+        if (is_head) response->body().clear();
+        response->prepare_payload();
+        return http::async_write(stream_, *response,
+            [self, response](beast::error_code, std::size_t) {
+                self->do_close();
+            });
+    }
 
-            http::async_write(stream_, *response,
-                [self, response](beast::error_code, std::size_t) {
-                    self->do_close();
-                });
-            return;
-        }
-
+    std::filesystem::path file_path;
+    if (target == "/") {
+        file_path = "frontend/index.html";
+    } else if (target == "/styles.css") {
+        file_path = "frontend/styles.css";
+    } else if (target == "/dist/main.js") {
+        file_path = "frontend/dist/main.js";
+    } else {
         response->result(http::status::not_found);
         response->version(request_.version());
         response->set(http::field::content_type, "text/plain; charset=utf-8");
         response->body() = "Not found";
         response->prepare_payload();
-
-        http::async_write(stream_, *response,
+        return http::async_write(stream_, *response,
             [self, response](beast::error_code, std::size_t) {
                 self->do_close();
             });
     }
+
+    const std::string body = read_file(file_path);
+    if (body.empty()) {
+        response->result(http::status::not_found);
+        response->version(request_.version());
+        response->set(http::field::content_type, "text/plain; charset=utf-8");
+        response->body() = "Static file not found";
+        response->prepare_payload();
+        return http::async_write(stream_, *response,
+            [self, response](beast::error_code, std::size_t) {
+                self->do_close();
+            });
+    }
+
+    response->result(http::status::ok);
+    response->version(request_.version());
+    response->set(http::field::content_type, mime_type(file_path.string()));
+    response->set(http::field::access_control_allow_origin, "*");
+    response->body() = body;
+    if (is_head) response->body().clear();
+    response->prepare_payload();
+
+    http::async_write(stream_, *response,
+        [self, response](beast::error_code, std::size_t) {
+            self->do_close();
+        });
+}
+
+// void handle_request() {
+//     auto self = shared_from_this();
+//
+//     auto response = std::make_shared<http::response<http::string_body>>();
+//
+//     if (request_.method() != http::verb::get) {
+//         response->result(http::status::method_not_allowed);
+//         response->version(request_.version());
+//         response->set(http::field::content_type, "text/plain; charset=utf-8");
+//         response->body() = "Only GET is supported";
+//         response->prepare_payload();
+//
+//         http::async_write(stream_, *response,
+//             [self, response](beast::error_code, std::size_t) {
+//                 self->do_close();
+//             });
+//         return;
+//     }
+//
+//     const std::string target = std::string(request_.target());
+//         std::cerr << "DEBUG target: '" << target << "'" << std::endl;
+//
+//
+//     if (target == "/api/metrics") {
+//         const monitor::SystemMetrics metrics = metrics_provider_.collect();
+//         nlohmann::json j = metrics;
+//
+//         response->result(http::status::ok);
+//         response->version(request_.version());
+//         response->set(http::field::content_type, "application/json; charset=utf-8");
+//         response->set(http::field::access_control_allow_origin, "*");
+//         response->body() = j.dump(2);
+//         response->prepare_payload();
+//
+//         http::async_write(stream_, *response,
+//             [self, response](beast::error_code, std::size_t) {
+//                 self->do_close();
+//             });
+//         return;
+//     }
+//
+//     std::filesystem::path file_path;
+//
+//     if (target == "/") {
+//         file_path = "frontend/index.html";
+//     } else if (target == "/styles.css") {
+//         file_path = "frontend/styles.css";
+//     } else if (target == "/dist/main.js") {
+//         file_path = "frontend/dist/main.js";
+//     } else {
+//         response->result(http::status::not_found);
+//         response->version(request_.version());
+//         response->set(http::field::content_type, "text/plain; charset=utf-8");
+//         response->body() = "Not found";
+//         response->prepare_payload();
+//
+//         http::async_write(stream_, *response,
+//             [self, response](beast::error_code, std::size_t) {
+//                 self->do_close();
+//             });
+//         return;
+//     }
+//
+//     const std::string body = read_file(file_path);
+//     if (body.empty()) {
+//         response->result(http::status::not_found);
+//         response->version(request_.version());
+//         response->set(http::field::content_type, "text/plain; charset=utf-8");
+//         response->body() = "Static file not found";
+//         response->prepare_payload();
+//
+//         http::async_write(stream_, *response,
+//             [self, response](beast::error_code, std::size_t) {
+//                 self->do_close();
+//             });
+//         return;
+//     }
+//
+//     response->result(http::status::ok);
+//     response->version(request_.version());
+//     response->set(http::field::content_type, mime_type(file_path.string()));
+//     response->body() = body;
+//     response->prepare_payload();
+//
+//     http::async_write(stream_, *response,
+//         [self, response](beast::error_code, std::size_t) {
+//             self->do_close();
+//         });
+//     }
 
     void do_close() {
         beast::error_code ec;
